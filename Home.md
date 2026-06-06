@@ -1,8 +1,8 @@
-# END USER FEATURES MASTER — Smart Meal & Attendance SaaS
+# **END USER FEATURES MASTER — Smart Meal & Attendance SaaS**
 
 ---
 
-## PRODUCT OVERVIEW
+## **PRODUCT OVERVIEW**
 
 The Smart Meal & Attendance Management platform helps any organization manage daily meal attendance and planning digitally. It serves hostels, schools, corporate cafeterias, factories, PGs, coaching institutes, communities, and event-based food systems.
 
@@ -16,7 +16,7 @@ The Smart Meal & Attendance Management platform helps any organization manage da
 
 ---
 
-## USER ROLES
+## **USER ROLES**
 
 | Role | Scope | Primary Capability |
 |------|-------|-------------------|
@@ -37,9 +37,9 @@ The Smart Meal & Attendance Management platform helps any organization manage da
 
 ---
 
-## ROLE: STUDENT / MEMBER / GUEST
+## **ROLE: STUDENT / MEMBER / GUEST**
 
-### 1. Registration & Onboarding
+### **1. Registration & Onboarding**
 
 **Screens involved**: `role_select_screen`, `student_signup_screen`, `login_screen`, `otp_screen`, `no_group_screen`
 
@@ -83,15 +83,44 @@ Users without an active group membership cannot access:
 
 Access to member features becomes available immediately after successfully joining at least one group.
 
-### 2. Group Joining via QR
-**Screens**: no_group_screen, group_join_screen, qr_scanner_view
+### **2. Group Joining via QR**
 
-- Admin generates QR code for their group
-- Student scans QR code → extracts `joinCode` from QR data
-- App calls `POST /groups/join { joinCode }` → user linked to group
-- Dashboard immediately shows group's meals and attendance
-- If user is **blocked** by admin: shows "You have been blocked from this group" (403 error)
-- If already member: idempotent (no error)
+**Screens involved**: `no_group_screen`, `group_join_screen`, `qr_scanner_view`
+
+#### Joining a Group
+
+- If the user is not a member of any group, the app displays the No Group screen.
+- The user taps **Scan QR Code**.
+- The QR scanner opens and scans a group QR code shared by an administrator.
+- The QR code contains a unique group join code.
+- The app joins the user to the corresponding group.
+- After joining successfully, the user is redirected to the Home Dashboard.
+- Meals, attendance, history, weekly menu, and profile features become available immediately.
+
+#### Error States
+
+**Blocked User**
+
+If the user has been blocked from the group:
+
+> You have been blocked from this group.
+
+The user cannot join or access that group.
+
+**Invalid QR Code**
+
+If the QR code is invalid or cannot be processed:
+
+> Invalid QR Code
+
+The user remains on the join flow.
+
+**Already Joined**
+
+If the user is already a member of the group:
+
+- No duplicate membership is created.
+- The user continues normally without an error.
 
 ### 3. Daily Meal Attendance
 **Screens**: student_dashboard_screen, attendance_screen, attendance_action_card
