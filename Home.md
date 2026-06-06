@@ -478,46 +478,309 @@ instead of:
 Students can disable Vacation Mode at any time to resume normal attendance tracking.
 
 ### 4. Attendance History
-**Screens**: attendance_history_screen
 
-- Scrollable list of all past attendance records
-- Filter by date range
-- Each record shows: date, meal name, status, preference selected
-- Summary card: present/absent/skipped counts for selected period
-- Attendance rate computed by Flutter (presentDays / total)
+**Screens**: `attendance_history_screen`
+
+#### Attendance Records
+
+Students can view their complete attendance history.
+
+Features:
+
+- Scrollable attendance history list
+- Date range filtering
+- Monthly attendance summaries
+- Attendance analytics
+- Attendance status badges
+
+Each attendance record displays:
+
+- Date
+- Meal Name
+- Meal Slot
+- Attendance Status
+- Selected Meal Preference (if applicable)
+
+Possible attendance statuses:
+
+- Present
+- Absent
+- Skipped
+- Pending
+- On Vacation
+
+#### Attendance Summary
+
+The summary section displays:
+
+- Present Count
+- Absent Count
+- Skipped Count
+- Pending Count
+- Attendance Percentage
+
+The selected date range controls both the records and summary calculations.
+
+#### Attendance Analytics
+
+Students can view attendance performance for the selected period.
+
+Metrics include:
+
+- Total Attendance Records
+- Present Count
+- Absent Count
+- Skipped Count
+- Attendance Percentage
+
+Attendance percentage is calculated using the platform's attendance calculation rules.
+
+#### Empty State
+
+If no attendance records exist for the selected period:
+
+> No attendance records found.
+
+The history list remains accessible for future attendance records.
+
+---
 
 ### 5. Weekly Meal Menu
-**Screens**: weekly_menu_screen, weekly_menu_grid
 
-- View published weekly schedule for their group
-- Day-by-day meal plan with menu items for each day
-- Only visible when admin has `weeklyMenuEnabled: true` in mealConfig
-- Shows which meals are scheduled per day and what's being served
+**Screens**: `weekly_menu_screen`, `weekly_menu_grid`
 
-### 6. Meal Preferences (when enabled)
-**Screens**: attendance_screen (preference selector during attendance marking)
+#### Weekly Menu Visibility
 
-- Options: Veg, Chicken, Fish, Mutton, Egg, Jain (exactly 6 options)
-- Only shown during attendance marking IF admin enabled `preferencesEnabled: true` for that meal
-- `enabledPreferences[]` on GroupMealConfig controls which options appear
-- If preferences disabled: student just marks Present/Absent/Skip (no preference step)
+The Weekly Menu module is only visible when:
 
-### 7. Profile Management
-**Screens**: student_profile_screen, student_settings_screen
+```text
+weeklyMenuEnabled = true
+```
 
-- View and edit: name, phone, gender, age
-- Change login preference (email vs mobile)
-- Toggle vacation mode (from settings)
-- Toggle default attendance mode (from settings)
-- Change password via forgot-password OTP flow
+If disabled:
 
-### 8. Notifications (Future — infrastructure ready)
-- Attendance window opening reminder (60 min before)
-- Attendance window closing alert (30 min before close)
-- No reminder if attendance already marked (smart cancellation)
-- No reminders during vacation mode
-- Admin override notification ("Your attendance was updated")
+- Weekly Menu screen is hidden.
+- Weekly Menu shortcut is removed from the dashboard.
+- Weekly Menu quick actions are hidden.
 
+#### Weekly Menu Features
+
+Students can:
+
+- View the published weekly meal schedule.
+- Browse meals for each day of the week.
+- View day-wise menu planning.
+- View menu items configured by administrators.
+
+#### Weekly Menu Layout
+
+The weekly menu displays:
+
+- Day Selector
+- Selected Day Highlight
+- Published Status Badge
+- Breakfast Menu
+- Lunch Menu
+- Dinner Menu
+
+Example:
+
+Monday
+
+Breakfast:
+- Bread
+- Butter
+- Tea
+
+Lunch:
+- Rice
+- Dal
+- Sabzi
+
+Dinner:
+- Roti
+- Paneer Curry
+
+#### Menu Publication Status
+
+Only published weekly menus are visible to students.
+
+A published indicator is displayed when the schedule is available.
+
+#### Empty State
+
+If no weekly menu has been published:
+
+> Weekly menu is not available.
+
+---
+
+### 6. Meal Preferences
+
+**Screens**: `attendance_screen`
+
+#### Preference Visibility
+
+Meal preferences are only shown when:
+
+```text
+preferencesEnabled = true
+```
+
+for the active meal.
+
+If disabled:
+
+- Preference selection is hidden.
+- Students directly mark Present, Absent, or Skip.
+
+#### Dynamic Preferences
+
+Meal preferences are fully dynamic.
+
+The application renders only the preference options provided by the backend.
+
+Examples:
+
+- Veg
+- Chicken
+- Fish
+- Egg
+- Jain
+
+The application must never rely on a fixed preference list.
+
+#### Preference Selection
+
+When enabled:
+
+- Students select a preference before confirming attendance.
+- The selected preference is stored with the attendance record.
+- Preference selections contribute to meal preference analytics.
+
+---
+
+### 7. Profile & Settings Management
+
+**Screens**: `student_profile_screen`, `student_settings_screen`, `edit_profile_screen`
+
+#### Profile Information
+
+Students can view:
+
+- Profile Photo
+- Full Name
+- Email Address
+- Mobile Number
+- Gender
+- Age
+- Role
+- Group Information
+
+#### Profile Editing
+
+Students can update:
+
+- Profile Photo
+- Full Name
+- Mobile Number
+- Gender
+- Age
+
+#### Attendance Summary
+
+The profile screen displays:
+
+- Attendance Percentage
+- Present Count
+- Absent Count
+- Skipped Count
+
+#### Settings
+
+Students can configure:
+
+- Default Attendance Mode
+- Vacation Mode
+- Meal Reminders
+- Theme Mode
+
+Theme options:
+
+- System
+- Light
+- Dark
+
+#### Login Preferences
+
+Students can choose their preferred login method:
+
+- Email
+- Mobile Number
+
+#### Password Management
+
+Students can:
+
+- Change Password
+- Reset Password using OTP verification
+- Recover access through Forgot Password flow
+
+#### Sign Out
+
+Students can securely sign out of the application.
+
+A confirmation dialog is shown before logout.
+
+---
+
+### 8. Notifications
+
+Notification architecture is prepared for future local notification support.
+
+#### Attendance Notifications
+
+Students may receive:
+
+- Attendance Opening Reminder
+- Attendance Closing Reminder
+- Attendance Update Notifications
+
+#### Reminder Rules
+
+Attendance reminders are automatically suppressed when:
+
+- Attendance has already been marked.
+- Vacation Mode is enabled.
+- The attendance window has expired.
+
+#### Planned Reminder Timing
+
+Examples:
+
+- Attendance opens soon.
+- Attendance closes in 30 minutes.
+- Attendance closes in 10 minutes.
+
+Reminder timing may be configurable by administrators in future versions.
+
+#### Attendance Update Notification
+
+Students receive a notification when an administrator manually updates attendance.
+
+Example:
+
+> Your attendance was updated by an administrator.
+
+#### Architecture
+
+The system is designed to support:
+
+- Local Notifications
+- Scheduled Notifications
+- Reminder Cancellation Logic
+- Notification Permissions
+- Push Notification Integration
 ---
 
 ## ROLE: ADMIN / MANAGER
