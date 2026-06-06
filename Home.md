@@ -1,0 +1,455 @@
+---
+name: end-user-features-master
+description: "Complete product requirements from end-user perspective: all roles (Student/Member/Guest/Admin/Manager/EventAdmin/EventGuest), all screens, all workflows, QR onboarding, attendance flows, meal preferences, vacation mode, default attendance, event guest flows, 6 key workflows with step-by-step detail, permissions matrix"
+metadata: 
+  node_type: memory
+  type: project
+  originSessionId: 03d3e3ec-29c4-48b7-afc1-d67cf6d80649
+---
+
+# END USER FEATURES MASTER — Smart Meal & Attendance SaaS
+> **Product-focused.** NOT backend-focused.
+> Last Updated: 2026-06-02
+
+---
+
+## PRODUCT OVERVIEW
+
+The Smart Meal & Attendance Management platform helps any organization manage daily meal attendance and planning digitally. It serves hostels, schools, corporate cafeterias, factories, PGs, coaching institutes, communities, and event-based food systems.
+
+**Core value propositions:**
+1. Members mark meal attendance in seconds via mobile app
+2. Admins get real-time dashboards with attendance analytics
+3. QR codes enable fast, frictionless group joining — no manual user import
+4. Event organizers manage guest meal counts for external events without requiring guest accounts
+5. Exportable XLSX reports for payroll, compliance, and billing
+6. Dynamic meal configuration — any institution can define their own meal schedule
+
+---
+
+## USER ROLES
+
+| Role | Scope | Primary Capability |
+|------|-------|-------------------|
+| `student` | Group member | Mark meals, view history |
+| `member` | Group member | Same as student |
+| `guest` | Group member | Same as student (temporary) |
+| `messManager` | Group level | Manage group meals/members |
+| `hostelManager` | Group level | Same as messManager |
+| `hostelAdmin` | Organization level | Full org management |
+| `organizationManager` | Organization level | Full org management |
+| `eventAdmin` | Event level | Create/manage events, view guests |
+| `eventGuest` | Event session | Join event, select meal |
+
+**Role groups** (Flutter routing):
+- `isStudentGroup`: student, member, guest → StudentShell
+- `isAdminGroup`: messManager, hostelManager, hostelAdmin, organizationManager → AdminShell
+- `isEventGroup`: eventAdmin → EventAdminShell, eventGuest → EventGuestShell
+
+---
+
+## ROLE: STUDENT / MEMBER / GUEST
+
+### 1. Registration & Onboarding
+**Screens involved**: role_select_screen, student_signup_screen, login_screen, otp_screen
+
+- Download app → choose "Student/Guest" on role select screen
+- Register with: full name, role (student/member/guest), mobile number, email, password, primary login preference (email/mobile), age, gender
+- Login via: email+password OR mobile+password OR OTP (passwordless)
+- After login: if user has NO group membership → show `no_group_screen`
+- `no_group_screen` shows: "Ask your Admin to share a group QR code" + "Scan QR Code" button
+
+### 2. Group Joining via QR
+**Screens**: no_group_screen, group_join_screen, qr_scanner_view
+
+- Admin generates QR code for their group
+- Student scans QR code → extracts `joinCode` from QR data
+- App calls `POST /groups/join { joinCode }` → user linked to group
+- Dashboard immediately shows group's meals and attendance
+- If user is **blocked** by admin: shows "You have been blocked from this group" (403 error)
+- If already member: idempotent (no error)
+
+### 3. Daily Meal Attendance
+**Screens**: student_dashboard_screen, attendance_screen, attendance_action_card
+
+**Viewing meals:**
+- Home dashboard shows today's active meals for their group
+- Each meal card shows: name, slot type (e.g., "Breakfast"), time window ("7:00–9:00 AM")
+- Meal images visible if admin uploaded them
+- Menu items visible ("Idli, Sambar, Tea")
+- `slotKey` used for display icons (breakfast → ☕, lunch → 🍛, dinner → 🌙, etc.)
+
+**Marking attendance:**
+- Tap meal card → select: ✅ Present / ❌ Absent / ⏭ Skip
+- Only allowed within attendance window (openTime–closeTime)
+- After window closes → "Attendance window has closed" (423 error, cannot mark)
+- If preference enabled: select Veg / Chicken / Fish / Mutton / Egg / Jain before confirming
+- Confirmation shown immediately after marking
+- Second tap (same meal same day): updates existing record (idempotent, no duplicate)
+- **Blocked user**: "You have been blocked from this group and cannot mark attendance." (403)
+
+**Default Attendance Mode:**
+- Settings toggle: "Default Attendance Mode ON"
+- When ON: user automatically considered PRESENT for all meals
+- Only needs to mark when ABSENT → reduced daily friction
+- Useful for consistent meal-takers who are always present
+
+**Vacation Mode:**
+- Settings toggle: "Vacation Mode ON"
+- When ON: excluded from attendance tracking
+- No reminders during vacation
+- Not counted in analytics (shown as "on vacation" not "absent")
+- Toggle back OFF to resume normal tracking
+
+### 4. Attendance History
+**Screens**: attendance_history_screen
+
+- Scrollable list of all past attendance records
+- Filter by date range
+- Each record shows: date, meal name, status, preference selected
+- Summary card: present/absent/skipped counts for selected period
+- Attendance rate computed by Flutter (presentDays / total)
+
+### 5. Weekly Meal Menu
+**Screens**: weekly_menu_screen, weekly_menu_grid
+
+- View published weekly schedule for their group
+- Day-by-day meal plan with menu items for each day
+- Only visible when admin has `weeklyMenuEnabled: true` in mealConfig
+- Shows which meals are scheduled per day and what's being served
+
+### 6. Meal Preferences (when enabled)
+**Screens**: attendance_screen (preference selector during attendance marking)
+
+- Options: Veg, Chicken, Fish, Mutton, Egg, Jain (exactly 6 options)
+- Only shown during attendance marking IF admin enabled `preferencesEnabled: true` for that meal
+- `enabledPreferences[]` on GroupMealConfig controls which options appear
+- If preferences disabled: student just marks Present/Absent/Skip (no preference step)
+
+### 7. Profile Management
+**Screens**: student_profile_screen, student_settings_screen
+
+- View and edit: name, phone, gender, age
+- Change login preference (email vs mobile)
+- Toggle vacation mode (from settings)
+- Toggle default attendance mode (from settings)
+- Change password via forgot-password OTP flow
+
+### 8. Notifications (Future — infrastructure ready)
+- Attendance window opening reminder (60 min before)
+- Attendance window closing alert (30 min before close)
+- No reminder if attendance already marked (smart cancellation)
+- No reminders during vacation mode
+- Admin override notification ("Your attendance was updated")
+
+---
+
+## ROLE: ADMIN / MANAGER
+
+### 1. Organization Setup (hostelAdmin / organizationManager)
+**Screens**: admin_signup_screen
+
+- Register as admin role
+- Organization created automatically on signup (slug generated from name)
+- Organization has: name, timezone (default: Asia/Kolkata), logo (future)
+- Can manage multiple groups within one organization
+
+### 2. Group Management
+**Screens**: admin_groups_screen, admin_group_detail_screen, group_create_screen
+
+- **Create group**: name, type (hostel/mess/cafeteria/PG/coaching/office/factory/community/event/other), description, max member count
+- **Generate QR**: tap "Generate QR" → shows QR code with joinCode embedded
+- **Share QR**: download/share QR image with members via WhatsApp, print, etc.
+- **Regenerate code**: old QR becomes invalid, new code generated
+- **View group stats**: member count, attendance rate
+- **Archive group**: soft-delete (isActive=false), members cannot mark attendance
+
+### 3. Meal Configuration
+**Screens**: meal_config_screen, meal_config_form
+
+- **Create meal slot**: custom name, any slotKey ("breakfast", "iftar", "high-tea", custom), display order
+- **Set attendance window**: open time and close time (HH:MM format)
+- **Upload meal image**: max 200KB total, JPEG/PNG
+- **Add menu items**: text list of what's being served
+- **Enable/disable meal**: toggle `isActive` without deleting
+- **Enable meal preferences**: allow students to choose Veg/Chicken/Fish/Mutton/Egg/Jain
+- **Select available preferences**: which options to offer for this meal
+
+### 4. Group Meal Configuration (5 settings)
+**Screens**: admin_settings_screen, group_detail_screen
+
+- `mealsEnabled`: show/hide entire meal section for this group
+- `weeklyMenuEnabled`: show/hide weekly menu tab for students
+- `preferencesEnabled`: enable/disable preference selection globally
+- `enabledPreferences[]`: which specific preference options are available
+- `vacationModeEnabled`: allow/disallow members to use vacation mode
+
+### 5. Weekly Schedule Management
+**Screens**: meal_schedule_screen, meal_schedule_grid
+
+- Build weekly meal plan for each group
+- Assign meals to each day of the week
+- Set per-day menu items (what's cooked each day)
+- Set per-day timing overrides (different window than default)
+- **Publish schedule** → makes it visible to students
+- **Unpublish** to make edits without students seeing changes
+
+### 6. Member Management
+**Screens**: admin_group_detail_screen, group_member_tile
+
+- View all members in a group (paginated list)
+- Search members by name
+- **Block member**: blocked members cannot mark attendance, shown in `blockedMemberIds[]`
+- **Unblock member**: restore access
+- **Remove member**: remove from group (soft-remove from membership)
+- View individual member attendance stats
+
+### 7. Attendance Oversight (Admin Override)
+**Screens**: admin_attendance_screen, attendance_filter_bar, member_attendance_row
+
+- View ALL attendance records for org/group
+- Filter by: date, meal slot, group, member, status
+- **Override attendance**: select record → change status (bypasses time window restriction)
+- Fix incorrect marks (present → absent, etc.)
+- Override logged in audit trail with admin's userId + timestamp + `markedBy` field
+
+### 8. Dashboard & Analytics
+**Screens**: admin_dashboard_screen, admin_greeting_card, stats_summary_row, quick_action_grid
+
+- **Admin KPI cards**: totalMembers, groupCount, presentToday, absentToday, attendanceRate
+- `attendanceRate` = presentToday / (presentToday + absentToday + skippedToday) — computed client-side
+- Attendance trend chart (last 30 days) — Flutter renders from raw count data
+- Per-group breakdown
+- Per-meal-slot analytics
+- Meal preference distribution (veg/non-veg breakdown per preference type)
+- Vacation mode users count
+- Recent activity feed (last 5 attendance marks across all groups)
+
+### 9. Reports & Exports
+**Screens**: export_screen, export_provider
+
+- **Export XLSX**: attendance data for selected date range and group
+- **Export for PDF**: raw data returned, Flutter generates formatted PDF locally
+- Filter by: group, date range, specific member
+- Download file to device
+- Used for: payroll processing, compliance reporting, meal billing, vendor payment
+
+### 10. Events Management
+**Screens**: event_admin_shell, event_create_screen, event_admin_dashboard_tab, event_admin_guests_tab, event_admin_meals_tab, event_admin_settings_tab
+
+- Create event: name, type (free-form: wedding/conference/birthday/custom), date, expected guest count
+- Set `autoDeleteAfter7Days: true` → event data removed 7 days after event
+- **Create meal types** for event: custom title, emoji, color, veg/non-veg tag
+  - Examples: "Veg Thali 🥗", "Chicken Biryani 🍗", "Jain Thali 🙏", "Dessert 🎂"
+- **Generate event QR**: share event join code with guests
+- **View guest analytics**: total/adults/children/vegCount/nonVegCount in real-time
+- **Edit guest names**: rename "Guest-2" → "Sunita Mahanta" after they join
+- **Mark guest attendance**: check guests in at event door
+- **Export guest list**: XLSX with all party details
+
+---
+
+## ROLE: EVENT ADMIN
+
+### 1. Account Creation
+**Screens**: event_admin_signup_screen
+
+- Register specifically as eventAdmin
+- Required fields: name, mobile, email, password
+- Plus event-specific fields: event name, event type (dropdown with presets), event date, expected guest count
+- `autoDeleteAfter7Days` toggle: remove event data automatically
+- Event + organization created automatically on signup
+- Login → event admin shell (simpler than regular admin)
+
+### 2. Event Dashboard
+**Screens**: event_admin_shell, event_admin_landing_screen, event_admin_dashboard_tab
+
+- Focused on: guest count, meal distribution, attendance status
+- **Live statistics** (via WebSocket):
+  - Total confirmed guests (adults + children)
+  - Veg count vs non-veg count
+  - Per meal-type selection count (how many chose each option)
+  - Present vs pending check-in
+- Does NOT show hostel analytics, org management, or regular attendance
+
+### 3. Guest Onboarding via QR
+**Screens**: event_qr_scanner_view (for admin QR display), event_guest_join_screen (for guests)
+
+- Event admin shows/shares event join code
+- Guests scan QR → enter name + adult/child counts → submit
+- No account creation required for guests
+- Admin sees guest party appear instantly in dashboard
+
+### 4. Guest List Management
+**Screens**: event_admin_guests_tab
+
+- See all joined guest parties
+- Each party shows: primary guest name + all persons (adult/child tags)
+- **Edit guest names**: tap any "Guest-N" → type actual name
+- **View meal preferences**: see what each person selected
+- **Mark check-in**: tap "Present" for each person at event door
+- **Remove party**: remove entire party if needed
+
+### 5. Meal Type Management
+**Screens**: event_admin_meals_tab
+
+- Create custom meal types: title, emoji, color
+- Mark each as veg or non-veg (for analytics)
+- See count of guests who selected each type
+- Edit/delete meal types
+
+---
+
+## ROLE: EVENT GUEST
+
+### 1. Quick Join Flow (No Account Required)
+**Screens**: event_entry_screen, event_guest_join_screen, event_guest_shell
+
+**Flow:**
+1. Open app → tap "Continue as Event"
+2. Enter event join code OR scan event QR code
+3. Enter primary guest name (your own name)
+4. Enter number of ADULTS in your party (including yourself)
+5. Enter number of CHILDREN in your party
+6. (Optional) Select meal type for each person
+7. Tap "Confirm & Join" → EventGuestParty created
+
+**Example:**
+```
+Rahul Mahanta joins with 3 adults + 2 children:
+Party created:
+  [0] Rahul Mahanta   — Primary, Adult, Veg [selected]
+  [1] Guest-2         — Adult (rename later)
+  [2] Guest-3         — Adult (rename later)
+  [3] Guest-4         — Child (rename later)
+  [4] Guest-5         — Child (rename later)
+```
+
+### 2. Guest Party Management
+**Screens**: event_guest_shell
+
+**After joining:**
+- See full party list with name tags
+- **Rename guests**: tap "Guest-2" → type "Sunita Mahanta"
+- **Select meal type per person**: each person independently selects from event's meal types
+- **Select meal preference per person**: Veg/Chicken/Fish/Mutton/Egg/Jain (if enabled)
+- View your party's attendance status
+
+### 3. Attendance at Event
+- Show party QR/name at event check-in counter
+- Event admin marks each person as present
+- Guest can see their own check-in status
+
+---
+
+## KEY WORKFLOWS (Step-by-Step)
+
+### Workflow 1: New Organization Onboarding
+1. Admin downloads app → taps "Admin/Manager" → signs up as hostelAdmin
+2. Organization created automatically (slug = org name)
+3. Admin taps "Create Group" → "Boys Hostel Block A", type: hostel
+4. Admin configures meals: "Breakfast 7-9 AM", "Lunch 12-2 PM", "Dinner 7-9 PM"
+5. Admin enables meal preferences: Veg, Chicken, Egg
+6. Admin taps "Generate QR" → shares QR image via WhatsApp group
+7. Students download app → scan QR → immediately joined to group
+8. Students see meal schedule and can mark attendance next morning
+
+### Workflow 2: Daily Meal Marking (Student)
+1. Student opens app at 8 AM
+2. App shows "Breakfast" card — "7:00–9:00 AM window" — OPEN
+3. Student taps "Present" → selects "Veg" preference → confirms
+4. Server validates: window open ✓, not blocked ✓, upserts record
+5. Admin dashboard updates in real-time (WebSocket `attendance.marked.v1`)
+6. Analytics queue job aggregates data asynchronously
+7. At 9 AM window closes — subsequent marks return 423 error
+
+### Workflow 3: Admin Override
+1. Student forgot to mark attendance, messages admin
+2. Admin → Attendance screen → filters by student + today's date
+3. Admin taps "Override" for student's Breakfast record
+4. Changes status: "Absent" → "Present"
+5. System bypasses window check (admin override)
+6. AuditLog records: `actorId=admin, targetId=attendance, markedBy=admin.id`
+7. Student sees updated status in their attendance history
+
+### Workflow 4: Monthly Report Export
+1. Admin → Reports section
+2. Selects: Group = "Boys Hostel", Date = "June 1–30 2026"
+3. Taps "Export XLSX" → BullMQ export-queue job created
+4. ExportWorker generates XLSX via exceljs (date, name, meal, status, preference columns)
+5. File downloaded to device
+6. Admin can also tap "Export for PDF" → Flutter generates formatted PDF client-side
+7. Admin submits XLSX to hostel management for billing
+
+### Workflow 5: Event Guest Management
+1. Event admin creates "Annual Prize Giving Ceremony", 3 meal types: Veg/Chicken/Jain
+2. Shares join code "EVT-ABC123" printed on invitation cards
+3. Guest Mehra Ji opens app → taps "Event" → enters code → enters "Mehra Ji" + 2 adults + 1 child
+4. System creates: Mehra Ji [Veg][Adult], Guest-2 [Adult], Guest-3 [Child]
+5. Mehra Ji edits: Guest-2 → "Sunita Mehra", Guest-3 → "Aarav Mehra"
+6. Each person selects meal type (Mehra Ji: Jain, Sunita: Chicken, Aarav: Veg)
+7. At event door: admin scans list, marks Mehra family as present
+8. Admin's dashboard shows: total 3, Veg 1, Chicken 1, Jain 1
+
+### Workflow 6: Vacation Mode
+1. Student going home for Diwali holidays
+2. Opens Settings → toggles "Vacation Mode ON"
+3. Backend: `isVacationMode = true` on User record
+4. Student excluded from daily expected attendance count
+5. AttendanceReminderWorker: skips reminders for vacation users
+6. Analytics: shows student as "on vacation" separately (not counted as absent)
+7. On return: toggle "Vacation Mode OFF" → normal tracking resumes
+
+---
+
+## PERMISSIONS MATRIX
+
+| Feature | student/member/guest | messManager/hostelManager | hostelAdmin/orgManager | eventAdmin |
+|---------|---------------------|--------------------------|------------------------|------------|
+| Mark own attendance | ✅ | ✅ | ✅ | ❌ |
+| View own history | ✅ | ✅ | ✅ | ❌ |
+| Override others' attendance | ❌ | ✅ | ✅ | ❌ |
+| View group analytics | ❌ | ✅ | ✅ | ❌ |
+| Manage group members | ❌ | ✅ | ✅ | ❌ |
+| Create/edit meals | ❌ | ✅ | ✅ | ❌ |
+| Update weekly schedule | ❌ | ✅ | ✅ | ❌ |
+| Export XLSX reports | ❌ | ✅ | ✅ | ✅ (event) |
+| Create groups | ❌ | ❌ | ✅ | ❌ |
+| Create events | ❌ | ❌ | ✅ | ✅ |
+| View org dashboard | ❌ | ✅ | ✅ | ❌ |
+| Manage org settings | ❌ | ❌ | ✅ | ❌ |
+| Block/unblock members | ❌ | ✅ | ✅ | ❌ |
+| Configure mealConfig | ❌ | ✅ | ✅ | ❌ |
+| Toggle vacation mode | ✅ | ✅ | ✅ | ❌ |
+| Toggle default attendance | ✅ | ✅ | ✅ | ❌ |
+| Manage event guests | ❌ | ❌ | ✅ | ✅ |
+| Create event meal types | ❌ | ❌ | ✅ | ✅ |
+| Mark event attendance | ❌ | ❌ | ✅ | ✅ |
+| View event analytics | ❌ | ❌ | ✅ | ✅ |
+
+---
+
+## NOTIFICATION BEHAVIOR (Future — infrastructure ready)
+
+| Trigger | Recipients | When Sent | Smart Cancellation |
+|---------|-----------|-----------|-------------------|
+| Attendance reminder (60 min) | Group members | 60 min before window closes | Skip if already marked |
+| Attendance closing (30 min) | Group members | 30 min before window closes | Skip if already marked |
+| Override notification | Specific member | When admin overrides their record | No cancellation |
+| Weekly summary digest | All members | Every Monday 9 AM | Skip if vacation mode |
+
+**Vacation mode**: All reminders cancelled when `isVacationMode: true`.
+**Default attendance mode**: Reminder may be sent but action is "mark if absent" instead of "mark if present".
+
+---
+
+## PRODUCT PHILOSOPHY
+
+1. **Fast attendance** — one tap to mark present. Maximum 2 taps if preferences enabled.
+2. **QR simplicity** — scanning takes 3 seconds. No manual user import by admin.
+3. **Low operational friction** — admin can configure everything from mobile. No desktop required.
+4. **Mobile-first** — Android-first, ChangeNotifier state management, no heavy dependencies.
+5. **Dynamic rendering** — meal slots, event types, preferences are all configurable. Not hardcoded.
+6. **Event system is lightweight** — event guests don't need accounts. Maximum 4-step join flow.
+7. **Startup-grade UX** — inspired by Linear, Stripe, CRED. Premium Material 3. No ERP complexity.
+8. **Backend drives config** — admin changes (meal visibility, preferences, schedules) immediately reflected in Flutter UI without app update.
