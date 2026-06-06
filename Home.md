@@ -23,8 +23,8 @@ The Smart Meal & Attendance Management platform helps any organization manage da
 | `student` | Group member | Mark meals, view history |
 | `member` | Group member | Same as student |
 | `guest` | Group member | Same as student (temporary) |
-| `messManager` | Group level | Manage group meals/members |
-| `hostelManager` | Group level | Same as messManager |
+| `messManager` | Organization level | Manage group meals/members |
+| `hostelManager` | Organization level | Same as messManager |
 | `hostelAdmin` | Organization level | Full org management |
 | `organizationManager` | Organization level | Full org management |
 | `eventAdmin` | Event level | Create/manage events, view guests |
