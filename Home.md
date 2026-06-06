@@ -1,12 +1,3 @@
----
-name: end-user-features-master
-description: "Complete product requirements from end-user perspective: all roles (Student/Member/Guest/Admin/Manager/EventAdmin/EventGuest), all screens, all workflows, QR onboarding, attendance flows, meal preferences, vacation mode, default attendance, event guest flows, 6 key workflows with step-by-step detail, permissions matrix"
-metadata: 
-  node_type: memory
-  type: project
-  originSessionId: 03d3e3ec-29c4-48b7-afc1-d67cf6d80649
----
-
 # END USER FEATURES MASTER — Smart Meal & Attendance SaaS
 > **Product-focused.** NOT backend-focused.
 > Last Updated: 2026-06-02
