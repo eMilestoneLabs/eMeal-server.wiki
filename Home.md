@@ -100,15 +100,16 @@ Access to member features becomes available immediately after successfully joini
 
 After successfully joining a group, the student is redirected to the Home Dashboard.
 
-The dashboard is dynamically controlled by the group's meal configuration and displays information for the currently active group.
+The dashboard is dynamically controlled by the group's configuration and displays information for the currently active group.
 
-##### Always Available Modules
+##### Available Modules
 
-These modules are always accessible after joining a group:
+Students can access:
 
 - Home Dashboard
 - Attendance
 - Attendance History
+- Weekly Menu (when enabled)
 - Profile
 - Settings
 
@@ -126,8 +127,9 @@ The dashboard always displays:
 
 ##### Attendance Summary
 
-The summary section may display:
+The attendance summary section may display:
 
+- Attendance Percentage
 - Present Count
 - Absent Count
 - Skipped Count
@@ -142,35 +144,45 @@ Quick actions may include:
 - View Attendance History
 - View Weekly Menu (when enabled)
 
-##### Meal + Attendance Mode
+##### Dashboard Layout Modes
 
-When meals are enabled by the administrator, the dashboard additionally displays:
+The dashboard automatically changes based on the group's meal configuration.
 
+###### Meal + Attendance Mode
+
+When meals are enabled:
+
+Visible:
+
+- Attendance Summary
+- Attendance Percentage
 - Today's Meals
 - Meal Status Cards
 - Meal Timing Information
 - Menu Preview
-- Weekly Menu Shortcut (if enabled)
+- Quick Actions
+- Weekly Menu Shortcut (when enabled)
 - Attendance History Shortcut
 
-##### Attendance-Only Mode
+###### Attendance-Only Mode
 
-When meals are disabled by the administrator:
+When meals are disabled:
+
+Visible:
+
+- Attendance Summary
+- Attendance Percentage
+- Attendance Status
+- Attendance History Shortcut
+- Quick Actions
 
 Hidden:
 
 - Today's Meals
 - Meal Cards
-- Meal Menu Preview
+- Menu Preview
 - Weekly Menu
 - Meal Preference Components
-
-Visible:
-
-- Attendance Summary
-- Attendance Status
-- Attendance History Shortcut
-- Quick Actions
 
 ##### Today's Meals
 
@@ -209,168 +221,9 @@ Meal cards may display:
 - Skipped
 - Pending
 
-##### Dynamic Visibility Rules
+##### Menu Preview
 
-**Meals Module**
-
-Visible when:
-
-```text
-showMeals = true
-```
-
-If disabled:
-
-- Meals screen is hidden.
-- Meal widgets are removed from the dashboard.
-
-**Weekly Menu Module**
-
-Visible when:
-
-```text
-weeklyMenuEnabled = true
-```
-
-If disabled:
-
-- Weekly Menu screen is hidden.
-- Weekly Menu shortcuts are hidden.
-- Weekly Menu widgets are removed from the dashboard.
-
-**Meal Preferences**
-
-Visible when:
-
-```text
-preferencesEnabled = true
-```
-
-for the active meal.
-
-If disabled:
-
-- Preference selection is hidden.
-- Students directly mark Present, Absent, or Skip.
-
-##### Error States
-
-**Blocked User**
-
-If the user has been blocked from the group:
-
-> You have been blocked from this group.
-
-The user cannot access attendance or meal functionality for that group.
-
-**Invalid Group Access**
-
-If the group is no longer available or access is revoked:
-
-> Group access is no longer available.
-
-The user is returned to the appropriate onboarding flow.
-
-##### Dashboard Refresh Behavior
-
-Dashboard data updates automatically when:
-
-- Attendance is marked
-- Attendance is updated
-- Meal schedules change
-- Weekly menus are published
-- Group configuration changes
-
-Updated information is reflected across:
-
-- Home Dashboard
-- Attendance Screen
-- Attendance History
-- Attendance Analytics
-- Weekly Menu
-
-### 3. Daily Meal Attendance
-
-**Screens**: `student_dashboard_screen`, `attendance_screen`, `attendance_action_card`
-
-#### Dashboard Visibility Rules
-
-Dashboard visibility is controlled by the group's meal configuration.
-
-##### Meal + Attendance Mode
-
-When meals are enabled, the dashboard displays:
-
-- Welcome Card
-- User Name
-- Greeting Message
-- Group Name
-- Attendance Percentage
-- Attendance Summary
-- Today's Meals
-- Meal Status Cards
-- Quick Actions
-- Weekly Menu Shortcut (if enabled)
-- Attendance History Shortcut
-
-##### Attendance-Only Mode
-
-When meals are disabled, the dashboard displays:
-
-- Welcome Card
-- User Name
-- Greeting Message
-- Group Name
-- Attendance Percentage
-- Attendance Summary
-- Attendance Status
-- Quick Actions
-- Attendance History Shortcut
-
-Hidden:
-
-- Today's Meals
-- Meal Cards
-- Weekly Menu
-- Meal Preference Components
-
-#### Viewing Meals
-
-When meal visibility is enabled:
-
-- Home Dashboard shows today's active meals for the user's group.
-- Meals are displayed as individual meal cards.
-- Each meal card displays:
-  - Meal Name
-  - Slot Type (Breakfast, Lunch, Dinner, etc.)
-  - Attendance Window
-  - Current Attendance Status
-- Meal images are displayed if uploaded by the administrator.
-- Menu items are displayed if configured by the administrator.
-- `slotKey` determines meal icons and presentation.
-
-Examples:
-
-- Breakfast → ☕
-- Lunch → 🍛
-- Dinner → 🌙
-
-#### Meal Status States
-
-Each meal may display one of the following statuses:
-
-- Open
-- Closed
-- Present
-- Absent
-- Skipped
-- Pending
-
-The status is visible directly on the meal card and attendance screen.
-
-#### Menu Preview
-
-Meal cards may display menu items configured by the administrator.
+Meal cards may display menu items configured by administrators.
 
 Examples:
 
@@ -388,6 +241,103 @@ Dinner:
 - Roti
 - Paneer Curry
 - Salad
+
+##### Dynamic Visibility Rules
+
+###### Meals Module
+
+Visible when:
+
+```text
+showMeals = true
+```
+
+If disabled:
+
+- Meals screen is hidden.
+- Meal widgets are removed from the dashboard.
+
+###### Weekly Menu Module
+
+Visible when:
+
+```text
+weeklyMenuEnabled = true
+```
+
+If disabled:
+
+- Weekly Menu screen is hidden.
+- Weekly Menu shortcuts are hidden.
+- Weekly Menu widgets are removed from the dashboard.
+
+###### Meal Preferences
+
+Visible when:
+
+```text
+preferencesEnabled = true
+```
+
+for the active meal.
+
+If disabled:
+
+- Preference selection is hidden.
+- Students directly mark Present, Absent, or Skip.
+
+##### Dashboard Actions
+
+Students can perform the following actions directly from the dashboard:
+
+- Open Attendance Screen
+- Mark Attendance
+- Update Attendance
+- View Attendance History
+- Open Weekly Menu (when enabled)
+- Open Profile
+- Open Settings
+
+##### Error States
+
+###### Blocked User
+
+If the user has been blocked from the group:
+
+> You have been blocked from this group.
+
+The user cannot access attendance or meal functionality for that group.
+
+###### Invalid Group Access
+
+If the group is no longer available or access is revoked:
+
+> Group access is no longer available.
+
+The user is returned to the appropriate onboarding flow.
+
+##### Dashboard Refresh Behavior
+
+Dashboard data updates automatically when:
+
+- Attendance is marked
+- Attendance is updated
+- Meal schedules change
+- Weekly menus are published
+- Group configuration changes
+- Attendance is modified by an administrator
+
+Updated information is reflected across:
+
+- Home Dashboard
+- Attendance Screen
+- Attendance History
+- Attendance Analytics
+- Weekly Menu
+
+### 3. Daily Meal Attendance
+
+**Screens**: `student_dashboard_screen`, `attendance_screen`, `attendance_action_card`
 
 #### Marking Attendance
 
@@ -479,7 +429,7 @@ When enabled:
 - Meal reminders are paused.
 - Default Attendance Mode automation is paused.
 - The student is excluded from attendance calculations and analytics.
-- Future attendance actions are disabled until Vacation Mode is turned off.
+- Attendance actions are disabled until Vacation Mode is turned off.
 
 Vacation records are displayed as:
 
@@ -555,7 +505,7 @@ If no attendance records exist for the selected period:
 
 > No attendance records found.
 
-The history list remains accessible for future attendance records.
+The history list remains accessible for attendance records.
 
 ---
 
@@ -586,13 +536,29 @@ Students can:
 - View day-wise menu planning.
 - View menu items configured by administrators.
 
+#### Weekly Day Selector
+
+Students can switch between days using the day selector.
+
+Examples:
+
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+
+The selected day is highlighted.
+
 #### Weekly Menu Layout
 
 The weekly menu displays:
 
 - Day Selector
 - Selected Day Highlight
-- Published Status Badge
+- Published Badge
 - Breakfast Menu
 - Lunch Menu
 - Dinner Menu
@@ -689,7 +655,7 @@ Students can view:
 - Gender
 - Age
 - Role
-- Group Information
+- Current Group
 
 #### Profile Editing
 
@@ -719,7 +685,19 @@ Students can configure:
 - Meal Reminders
 - Theme Mode
 
-Theme options:
+#### Meal Reminders
+
+Students can enable or disable meal reminders.
+
+When Vacation Mode is enabled:
+
+- Meal reminders are automatically paused.
+
+Reminder settings resume when Vacation Mode is disabled.
+
+#### Theme Mode
+
+Available options:
 
 - System
 - Light
@@ -750,7 +728,7 @@ A confirmation dialog is shown before logout.
 
 ### 8. Notifications
 
-Notification architecture is prepared for future local notification support.
+Notification architecture is prepared for local notification support.
 
 #### Attendance Notifications
 
@@ -772,11 +750,10 @@ Attendance reminders are automatically suppressed when:
 
 Examples:
 
-- Attendance opens soon.
-- Attendance closes in 30 minutes.
-- Attendance closes in 10 minutes.
+- Attendance Closing Reminder (30 minutes before closing)
+- Attendance Closing Reminder (10 minutes before closing)
 
-Reminder timing may be configurable by administrators in future versions.
+Reminder timing may be configurable by administrators in versions.
 
 #### Attendance Update Notification
 
@@ -804,7 +781,7 @@ The system is designed to support:
 
 - Register as admin role
 - Organization created automatically on signup (slug generated from name)
-- Organization has: name, timezone (default: Asia/Kolkata), logo (future)
+- Organization has: name, timezone (default: Asia/Kolkata), logo
 - Can manage multiple groups within one organization
 
 ### 2. Group Management
@@ -1082,7 +1059,7 @@ Party created:
 
 ---
 
-## NOTIFICATION BEHAVIOR (Future — infrastructure ready)
+## NOTIFICATION BEHAVIOR
 
 | Trigger | Recipients | When Sent | Smart Cancellation |
 |---------|-----------|-----------|-------------------|
