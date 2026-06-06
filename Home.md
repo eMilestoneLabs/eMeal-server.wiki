@@ -83,7 +83,7 @@ Users without an active group membership cannot access:
 
 Access to member features becomes available immediately after successfully joining at least one group.
 
-### **2. Group Joining via QR**
+### 2. Group Joining via QR
 
 **Screens involved**: `no_group_screen`, `group_join_screen`, `qr_scanner_view`
 
@@ -94,8 +94,53 @@ Access to member features becomes available immediately after successfully joini
 - The QR scanner opens and scans a group QR code shared by an administrator.
 - The QR code contains a unique group join code.
 - The app joins the user to the corresponding group.
-- After joining successfully, the user is redirected to the Home Dashboard.
-- Meals, attendance, history, weekly menu, and profile features become available immediately.
+- After joining successfully, the user is redirected to the Student Dashboard.
+
+#### Student Dashboard
+
+After successfully joining a group, the dashboard displays:
+
+##### Profile & Welcome Section
+- User avatar
+- User name
+- Greeting message
+- Group name
+
+##### Attendance Summary
+- Current attendance percentage
+- Present count
+- Absent count
+- Skipped count
+- Last 30-day attendance summary
+
+##### Today's Meals
+- Breakfast
+- Lunch
+- Dinner
+- Current meal status
+- Meal timing
+- Attendance status
+
+##### Quick Actions
+- Mark Attendance
+- View Attendance History
+- View Weekly Menu
+
+##### Dynamic Visibility
+
+The dashboard is controlled by group meal configuration.
+
+**Today's Meals Section**
+- Visible only when meal display is enabled by the administrator.
+- Hidden when disabled.
+
+**Weekly Menu Section**
+- Visible only when `weeklyMenuEnabled = true`.
+- Hidden when disabled.
+
+**Meal Preferences**
+- Visible only when meal preferences are enabled for the active meal.
+- Hidden when disabled.
 
 #### Error States
 
@@ -121,6 +166,114 @@ If the user is already a member of the group:
 
 - No duplicate membership is created.
 - The user continues normally without an error.
+#### Available Student Modules After Joining a Group
+
+The modules visible to a student depend on the group's configuration.
+
+##### Always Available
+
+These modules are always accessible:
+
+- Home Dashboard
+- Attendance
+- Attendance History
+- Profile
+- Settings
+
+##### Meal-Based Modules
+
+The following modules are only visible when enabled by the administrator through Group Meal Configuration.
+
+###### Meals
+
+Visible when:
+
+```text
+showMeals = true
+```
+
+Provides:
+
+- Today's Meals
+- Meal Details
+- Meal Timing
+- Meal Status
+
+If disabled:
+
+- Meals screen is hidden.
+- Meal widgets are removed from the Home Dashboard.
+
+###### Weekly Menu
+
+Visible when:
+
+```text
+weeklyMenuEnabled = true
+```
+
+Provides:
+
+- Weekly Menu Screen
+- Day-wise Meal Planning
+- Published Weekly Schedule
+
+If disabled:
+
+- Weekly Menu screen is hidden.
+- Weekly Menu quick action is hidden.
+- Weekly Menu widgets are removed from the dashboard.
+
+###### Meal Preferences
+
+Visible when:
+
+```text
+preferencesEnabled = true
+```
+
+Provides meal preference selection during attendance marking.
+
+Examples:
+
+- Veg
+- Chicken
+- Fish
+- Egg
+- Jain
+
+If disabled:
+
+- Preference selection is not shown.
+- Student directly marks Present / Absent / Skip.
+
+#### Dashboard Layout Variations
+
+##### Full Meal Mode
+
+When meals are enabled:
+
+Dashboard contains:
+
+- Welcome Card
+- Attendance Summary
+- Today's Meals
+- Meal Status Cards
+- Quick Actions
+- Weekly Menu Shortcut
+- Attendance History Shortcut
+
+##### Attendance-Only Mode
+
+When meals are disabled:
+
+Dashboard contains:
+
+- Welcome Card
+- Attendance Summary
+- Attendance Status
+- Quick Actions
+- Attendance History Shortcut
 
 ### 3. Daily Meal Attendance
 **Screens**: student_dashboard_screen, attendance_screen, attendance_action_card
