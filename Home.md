@@ -276,36 +276,206 @@ Dashboard contains:
 - Attendance History Shortcut
 
 ### 3. Daily Meal Attendance
-**Screens**: student_dashboard_screen, attendance_screen, attendance_action_card
 
-**Viewing meals:**
-- Home dashboard shows today's active meals for their group
-- Each meal card shows: name, slot type (e.g., "Breakfast"), time window ("7:00–9:00 AM")
-- Meal images visible if admin uploaded them
-- Menu items visible ("Idli, Sambar, Tea")
-- `slotKey` used for display icons (breakfast → ☕, lunch → 🍛, dinner → 🌙, etc.)
+**Screens**: `student_dashboard_screen`, `attendance_screen`, `attendance_action_card`
 
-**Marking attendance:**
-- Tap meal card → select: ✅ Present / ❌ Absent / ⏭ Skip
-- Only allowed within attendance window (openTime–closeTime)
-- After window closes → "Attendance window has closed" (423 error, cannot mark)
-- If preference enabled: select Veg / Chicken / Fish / Mutton / Egg / Jain before confirming
-- Confirmation shown immediately after marking
-- Second tap (same meal same day): updates existing record (idempotent, no duplicate)
-- **Blocked user**: "You have been blocked from this group and cannot mark attendance." (403)
+#### Dashboard Visibility Rules
 
-**Default Attendance Mode:**
-- Settings toggle: "Default Attendance Mode ON"
-- When ON: user automatically considered PRESENT for all meals
-- Only needs to mark when ABSENT → reduced daily friction
-- Useful for consistent meal-takers who are always present
+Dashboard visibility is controlled by the group's meal configuration.
 
-**Vacation Mode:**
-- Settings toggle: "Vacation Mode ON"
-- When ON: excluded from attendance tracking
-- No reminders during vacation
-- Not counted in analytics (shown as "on vacation" not "absent")
-- Toggle back OFF to resume normal tracking
+##### Meal + Attendance Mode
+
+When meals are enabled, the dashboard displays:
+
+- Welcome Card
+- User Name
+- Greeting Message
+- Group Name
+- Attendance Percentage
+- Attendance Summary
+- Today's Meals
+- Meal Status Cards
+- Quick Actions
+- Weekly Menu Shortcut (if enabled)
+- Attendance History Shortcut
+
+##### Attendance-Only Mode
+
+When meals are disabled, the dashboard displays:
+
+- Welcome Card
+- User Name
+- Greeting Message
+- Group Name
+- Attendance Percentage
+- Attendance Summary
+- Attendance Status
+- Quick Actions
+- Attendance History Shortcut
+
+Hidden:
+
+- Today's Meals
+- Meal Cards
+- Weekly Menu
+- Meal Preference Components
+
+#### Viewing Meals
+
+When meal visibility is enabled:
+
+- Home Dashboard shows today's active meals for the user's group.
+- Meals are displayed as individual meal cards.
+- Each meal card displays:
+  - Meal Name
+  - Slot Type (Breakfast, Lunch, Dinner, etc.)
+  - Attendance Window
+  - Current Attendance Status
+- Meal images are displayed if uploaded by the administrator.
+- Menu items are displayed if configured by the administrator.
+- `slotKey` determines meal icons and presentation.
+
+Examples:
+
+- Breakfast → ☕
+- Lunch → 🍛
+- Dinner → 🌙
+
+#### Meal Status States
+
+Each meal may display one of the following statuses:
+
+- Open
+- Closed
+- Present
+- Absent
+- Skipped
+- Pending
+
+The status is visible directly on the meal card and attendance screen.
+
+#### Menu Preview
+
+Meal cards may display menu items configured by the administrator.
+
+Examples:
+
+Breakfast:
+- Idli
+- Sambar
+- Tea
+
+Lunch:
+- Rice
+- Dal
+- Sabzi
+
+Dinner:
+- Roti
+- Paneer Curry
+- Salad
+
+#### Marking Attendance
+
+Students can:
+
+- Mark Present
+- Mark Absent
+- Skip Meal
+
+Attendance is only allowed within the configured attendance window.
+
+Rules:
+
+- Attendance can only be marked between `openTime` and `closeTime`.
+- After the attendance window closes, attendance cannot be modified by the student.
+- The application displays:
+
+> Attendance window has closed.
+
+- Administrators may override attendance after the attendance window expires.
+
+#### Meal Preferences
+
+Meal preferences are fully dynamic.
+
+If meal preferences are enabled by the administrator:
+
+- Students must select a meal preference before confirming attendance.
+- Only preference options configured for that meal are displayed.
+- The application renders only preference options provided by the backend.
+
+Examples:
+
+- Veg
+- Chicken
+- Fish
+- Egg
+- Jain
+
+If meal preferences are disabled:
+
+- No preference selection is shown.
+- Students directly mark Present, Absent, or Skip.
+
+#### Attendance Updates
+
+After attendance is marked or updated:
+
+- Confirmation is shown immediately.
+- The attendance record updates in real time.
+- Updated attendance status is reflected in:
+  - Home Dashboard
+  - Attendance Screen
+  - Attendance History
+  - Attendance Summary Cards
+  - Attendance Analytics
+
+Repeated attendance actions for the same meal and date update the existing attendance record rather than creating duplicates.
+
+#### Blocked Users
+
+Blocked users cannot participate in attendance.
+
+Message shown:
+
+> You have been blocked from this group and cannot mark attendance.
+
+Blocked users cannot access attendance functionality for that group.
+
+#### Default Attendance Mode
+
+Students can enable **Default Attendance Mode** from Settings.
+
+When enabled:
+
+- Attendance is automatically marked according to the group's configured default attendance policy.
+- Students only need to manually update meals they wish to mark as Absent or Skip.
+- Attendance status remains visible throughout the application.
+- This mode reduces daily attendance friction for regular meal attendees.
+
+#### Vacation Mode
+
+Students can enable **Vacation Mode** from Settings.
+
+When enabled:
+
+- Attendance tracking is paused.
+- Attendance reminders are paused.
+- Meal reminders are paused.
+- Default Attendance Mode automation is paused.
+- The student is excluded from attendance calculations and analytics.
+- Future attendance actions are disabled until Vacation Mode is turned off.
+
+Vacation records are displayed as:
+
+> On Vacation
+
+instead of:
+
+> Absent
+
+Students can disable Vacation Mode at any time to resume normal attendance tracking.
 
 ### 4. Attendance History
 **Screens**: attendance_history_screen
