@@ -98,81 +98,13 @@ Access to member features becomes available immediately after successfully joini
 
 #### Student Dashboard
 
-After successfully joining a group, the dashboard displays:
+After successfully joining a group, the student is redirected to the Home Dashboard.
 
-##### Profile & Welcome Section
-- User avatar
-- User name
-- Greeting message
-- Group name
+The dashboard is dynamically controlled by the group's meal configuration and displays information for the currently active group.
 
-##### Attendance Summary
-- Current attendance percentage
-- Present count
-- Absent count
-- Skipped count
-- Last 30-day attendance summary
+##### Always Available Modules
 
-##### Today's Meals
-- Breakfast
-- Lunch
-- Dinner
-- Current meal status
-- Meal timing
-- Attendance status
-
-##### Quick Actions
-- Mark Attendance
-- View Attendance History
-- View Weekly Menu
-
-##### Dynamic Visibility
-
-The dashboard is controlled by group meal configuration.
-
-**Today's Meals Section**
-- Visible only when meal display is enabled by the administrator.
-- Hidden when disabled.
-
-**Weekly Menu Section**
-- Visible only when `weeklyMenuEnabled = true`.
-- Hidden when disabled.
-
-**Meal Preferences**
-- Visible only when meal preferences are enabled for the active meal.
-- Hidden when disabled.
-
-#### Error States
-
-**Blocked User**
-
-If the user has been blocked from the group:
-
-> You have been blocked from this group.
-
-The user cannot join or access that group.
-
-**Invalid QR Code**
-
-If the QR code is invalid or cannot be processed:
-
-> Invalid QR Code
-
-The user remains on the join flow.
-
-**Already Joined**
-
-If the user is already a member of the group:
-
-- No duplicate membership is created.
-- The user continues normally without an error.
-#### Available Student Modules After Joining a Group
-
-The modules visible to a student depend on the group's configuration.
-
-##### Always Available
-
-These modules are always accessible:
+These modules are always accessible after joining a group:
 
 - Home Dashboard
 - Attendance
@@ -180,11 +112,106 @@ These modules are always accessible:
 - Profile
 - Settings
 
-##### Meal-Based Modules
+##### Always Visible Dashboard Components
 
-The following modules are only visible when enabled by the administrator through Group Meal Configuration.
+The dashboard always displays:
 
-###### Meals
+- Welcome Card
+- User Avatar
+- User Name
+- Greeting Message
+- Group Name
+- Attendance Summary
+- Quick Actions
+
+##### Attendance Summary
+
+The summary section may display:
+
+- Present Count
+- Absent Count
+- Skipped Count
+- Attendance Analytics
+- Last 30-Day Attendance Summary
+
+##### Quick Actions
+
+Quick actions may include:
+
+- Mark Attendance
+- View Attendance History
+- View Weekly Menu (when enabled)
+
+##### Meal + Attendance Mode
+
+When meals are enabled by the administrator, the dashboard additionally displays:
+
+- Today's Meals
+- Meal Status Cards
+- Meal Timing Information
+- Menu Preview
+- Weekly Menu Shortcut (if enabled)
+- Attendance History Shortcut
+
+##### Attendance-Only Mode
+
+When meals are disabled by the administrator:
+
+Hidden:
+
+- Today's Meals
+- Meal Cards
+- Meal Menu Preview
+- Weekly Menu
+- Meal Preference Components
+
+Visible:
+
+- Attendance Summary
+- Attendance Status
+- Attendance History Shortcut
+- Quick Actions
+
+##### Today's Meals
+
+When meal visibility is enabled, the dashboard displays today's meals for the active group.
+
+Meals may include:
+
+- Breakfast
+- Lunch
+- Dinner
+- Custom Meal Slots configured by administrators
+
+Each meal card may display:
+
+- Meal Name
+- Slot Type
+- Attendance Window
+- Current Attendance Status
+- Meal Image (if uploaded)
+- Menu Items (if configured)
+
+Examples:
+
+- Breakfast → ☕
+- Lunch → 🍛
+- Dinner → 🌙
+
+##### Meal Status States
+
+Meal cards may display:
+
+- Open
+- Closed
+- Present
+- Absent
+- Skipped
+- Pending
+
+##### Dynamic Visibility Rules
+
+**Meals Module**
 
 Visible when:
 
@@ -192,19 +219,12 @@ Visible when:
 showMeals = true
 ```
 
-Provides:
-
-- Today's Meals
-- Meal Details
-- Meal Timing
-- Meal Status
-
 If disabled:
 
 - Meals screen is hidden.
-- Meal widgets are removed from the Home Dashboard.
+- Meal widgets are removed from the dashboard.
 
-###### Weekly Menu
+**Weekly Menu Module**
 
 Visible when:
 
@@ -212,19 +232,13 @@ Visible when:
 weeklyMenuEnabled = true
 ```
 
-Provides:
-
-- Weekly Menu Screen
-- Day-wise Meal Planning
-- Published Weekly Schedule
-
 If disabled:
 
 - Weekly Menu screen is hidden.
-- Weekly Menu quick action is hidden.
+- Weekly Menu shortcuts are hidden.
 - Weekly Menu widgets are removed from the dashboard.
 
-###### Meal Preferences
+**Meal Preferences**
 
 Visible when:
 
@@ -232,48 +246,48 @@ Visible when:
 preferencesEnabled = true
 ```
 
-Provides meal preference selection during attendance marking.
-
-Examples:
-
-- Veg
-- Chicken
-- Fish
-- Egg
-- Jain
+for the active meal.
 
 If disabled:
 
-- Preference selection is not shown.
-- Student directly marks Present / Absent / Skip.
+- Preference selection is hidden.
+- Students directly mark Present, Absent, or Skip.
 
-#### Dashboard Layout Variations
+##### Error States
 
-##### Full Meal Mode
+**Blocked User**
 
-When meals are enabled:
+If the user has been blocked from the group:
 
-Dashboard contains:
+> You have been blocked from this group.
 
-- Welcome Card
-- Attendance Summary
-- Today's Meals
-- Meal Status Cards
-- Quick Actions
-- Weekly Menu Shortcut
-- Attendance History Shortcut
+The user cannot access attendance or meal functionality for that group.
 
-##### Attendance-Only Mode
+**Invalid Group Access**
 
-When meals are disabled:
+If the group is no longer available or access is revoked:
 
-Dashboard contains:
+> Group access is no longer available.
 
-- Welcome Card
-- Attendance Summary
-- Attendance Status
-- Quick Actions
-- Attendance History Shortcut
+The user is returned to the appropriate onboarding flow.
+
+##### Dashboard Refresh Behavior
+
+Dashboard data updates automatically when:
+
+- Attendance is marked
+- Attendance is updated
+- Meal schedules change
+- Weekly menus are published
+- Group configuration changes
+
+Updated information is reflected across:
+
+- Home Dashboard
+- Attendance Screen
+- Attendance History
+- Attendance Analytics
+- Weekly Menu
 
 ### 3. Daily Meal Attendance
 
