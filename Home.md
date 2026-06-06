@@ -1,6 +1,4 @@
 # END USER FEATURES MASTER — Smart Meal & Attendance SaaS
-> **Product-focused.** NOT backend-focused.
-> Last Updated: 2026-06-02
 
 ---
 
