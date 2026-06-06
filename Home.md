@@ -40,13 +40,48 @@ The Smart Meal & Attendance Management platform helps any organization manage da
 ## ROLE: STUDENT / MEMBER / GUEST
 
 ### 1. Registration & Onboarding
-**Screens involved**: role_select_screen, student_signup_screen, login_screen, otp_screen
 
-- Download app → choose "Student/Guest" on role select screen
-- Register with: full name, role (student/member/guest), mobile number, email, password, primary login preference (email/mobile), age, gender
-- Login via: email+password OR mobile+password OR OTP (passwordless)
-- After login: if user has NO group membership → show `no_group_screen`
-- `no_group_screen` shows: "Ask your Admin to share a group QR code" + "Scan QR Code" button
+**Screens involved**: `role_select_screen`, `student_signup_screen`, `login_screen`, `otp_screen`, `no_group_screen`
+
+#### Registration
+
+- Download app and choose **Student/Guest** on the role selection screen.
+- Register using:
+  - Full Name
+  - Role (`student`, `member`, `guest`)
+  - Mobile Number
+  - Email Address
+  - Password
+  - Preferred Login Method (`email` or `mobile`)
+  - Age
+  - Gender
+
+#### Authentication
+
+Users can sign in using any of the following methods:
+
+- Email + Password
+- Mobile Number + Password
+- OTP-based Passwordless Login
+
+#### No Group State
+
+After successful login:
+
+- If the user is not a member of any group, the app displays `no_group_screen`.
+- The screen shows:
+  - Message: **"Ask your Admin to share a group QR code"**
+  - **Scan QR Code** button
+  - Empty-state guidance for joining a group
+
+Users without an active group membership cannot access:
+
+- Home Dashboard
+- Meals
+- Attendance
+- Weekly Menu
+
+Access to member features becomes available immediately after successfully joining at least one group.
 
 ### 2. Group Joining via QR
 **Screens**: no_group_screen, group_join_screen, qr_scanner_view
