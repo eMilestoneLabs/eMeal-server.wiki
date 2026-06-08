@@ -776,13 +776,135 @@ The system is designed to support:
 
 ## ROLE: ADMIN / MANAGER
 
-### 1. Organization Setup (hostelAdmin / organizationManager)
+### 1. Organization Account Setup (hostelAdmin / organizationManager)
 **Screens**: admin_signup_screen
 
 - Register as admin role
 - Organization created automatically on signup (slug generated from name)
 - Organization has: name, timezone (default: Asia/Kolkata), logo
-- Can manage multiple groups within one organization
+- Can manage multiple groups within one organization Account.
+
+#### Administrator Registration
+
+Users can register as an administrative user during onboarding.
+
+Supported roles: All Admin
+
+- Hostel Admin
+- Organization Manager
+- Hostel Manager
+- Mess Manager
+
+During registration administrators provide:
+
+- Full Name
+- Mobile Number
+- Email Address
+- login preference
+- Password
+- Age
+- Gender (Male/Female)
+
+After successful registration:
+
+- Organization workspace is automatically created.
+- Administrator becomes the organization owner.
+- Administrator is redirected to the Admin Dashboard.
+
+---
+
+#### Organization Workspace
+
+After login, administrators operate inside an organization workspace.
+
+The workspace allows management of:
+
+- Groups
+- Members
+- Meals
+- Weekly Schedules
+- Attendance
+- Reports
+- Analytics
+
+All data belongs to the administrator's organization workspace.
+
+---
+
+#### Multi-Group Management
+
+One organization can manage multiple groups.
+
+Examples:
+
+- Hostel Block A
+- Hostel Block B
+- Day Scholars
+- Staff Dining
+- Office Cafeteria
+
+Each group maintains independent:
+
+- Members
+- Attendance Records
+- Meal Configuration
+- Weekly Schedules
+- Reports
+- Analytics
+
+---
+
+#### Administrative Access
+
+Administrators can access:
+
+- Dashboard
+- Groups
+- Meals
+- Weekly Planner
+- Attendance
+- Reports & Exports
+- Profile
+- Settings
+
+---
+
+#### Data Isolation
+
+All data is separated at the group level.
+
+Each group maintains its own independent:
+
+- Members
+- Attendance Records
+- Meal Configurations
+- Weekly Schedules
+- Meal Preferences
+- Reports
+- Analytics
+- Export Data
+
+Examples:
+
+- Hostel Block A
+- Hostel Block B
+- Day Scholars
+
+Administrators can switch between groups to view and manage data for a specific group.
+
+Group switching is available throughout:
+
+- Dashboard
+- Meal Configuration
+- Weekly Planner
+- Attendance Management
+- Reports & Exports
+
+When a group is selected, all screens display data only for the active group.
+
+Administrators cannot view or modify data from another organization.
+
+Data from one group does not affect or mix with data from another group, even when both groups belong to the same organization.
 
 ### 2. Group Management
 **Screens**: admin_groups_screen, admin_group_detail_screen, group_create_screen
@@ -794,8 +916,177 @@ The system is designed to support:
 - **View group stats**: member count, attendance rate
 - **Archive group**: soft-delete (isActive=false), members cannot mark attendance
 
+#### Group Administration
+
+Groups are the primary operational units of the platform.
+
+Examples:
+
+- Hostel Block A
+- Hostel Block B
+- Day Scholars
+- Staff Dining
+- Office Cafeteria
+- Community Group
+
+Each group maintains independent:
+
+- Members
+- Attendance Records
+- Meal Configurations
+- Weekly Schedules
+- Meal Preferences
+- Reports
+- Analytics
+- Export Data
+
+---
+
+#### Create Group
+
+Administrators can create groups with:
+
+- Group Name
+- Group Type
+- Description
+- Maximum Member Count
+
+Supported group types:
+
+- Hostel
+- Mess
+- Cafeteria
+- PG
+- Coaching
+- Office
+- Factory
+- Community
+- Event
+- Other
+
+After creation:
+
+- Group becomes active immediately
+- Meal configuration can be assigned
+- Attendance tracking can be enabled
+- Weekly schedules can be configured
+
+---
+
+#### Group Selection
+
+Administrators can switch between groups throughout the application.
+
+Group switching is available in:
+
+- Dashboard
+- Meal Configuration
+- Weekly Planner
+- Attendance Management
+- Reports & Exports
+
+When a group is selected:
+
+- Attendance metrics refresh automatically
+- Meal configuration updates automatically
+- Weekly schedules become group-specific
+- Reports become group-specific
+- Analytics become group-specific
+
+---
+
+#### Group Overview
+
+Administrators can view:
+
+- Group Name
+- Group Type
+- Active Status
+- Total Members
+- Attendance Rate
+- Active Meals
+- Weekly Schedule Status
+
+All statistics displayed are specific to the selected group.
+
+---
+
+#### QR-Based Member Onboarding
+
+Each group supports QR-based member joining.
+
+Administrators can:
+
+- Generate QR Code
+- View Join Code
+- Download QR Code
+- Share QR Code
+- Print QR Code
+
+Supported sharing methods:
+
+- WhatsApp
+- Email
+- Direct Share
+- Printed Posters
+
+Students scan the QR code to join the group.
+
+---
+
+#### QR Regeneration
+
+Administrators can regenerate the group's join code.
+
+When regenerated:
+
+- Existing QR codes become invalid
+- Existing join codes stop working
+- A new join code is generated
+- A new QR code becomes active immediately
+
+Used when:
+
+- QR code has been shared publicly
+- Membership access needs to be reset
+- Security reasons require a new code
+
+---
+
+#### Group Statistics
+
+Administrators can monitor:
+
+- Total Members
+- Present Today
+- Absent Today
+- Attendance Rate
+- Active Meals
+- Weekly Schedule Status
+
+Statistics are displayed only for the currently selected group.
+
+---
+
+#### Archive Group
+
+Administrators can archive groups.
+
+Archived groups:
+
+- Cannot accept new members
+- Cannot accept attendance submissions
+- Cannot be selected for active meal operations
+- Preserve historical attendance records
+- Preserve reports and analytics
+
+Archiving is implemented as a soft-delete operation.
+
+```text
+isActive = false
+
 ### 3. Meal Configuration
-**Screens**: meal_config_screen, meal_config_form
+**Screens**: `meal_config_screen`, `meal_config_form`, `meal_edit_dialog`
 
 - **Create meal slot**: custom name, any slotKey ("breakfast", "iftar", "high-tea", custom), display order
 - **Set attendance window**: open time and close time (HH:MM format)
@@ -805,7 +1096,9 @@ The system is designed to support:
 - **Enable meal preferences**: allow students to choose Veg/Chicken/Fish/Mutton/Egg/Jain
 - **Select available preferences**: which options to offer for this meal
 
-### 4. Group Meal Configuration (5 settings)
+---
+
+### Group Meal Configuration (5 settings)
 **Screens**: admin_settings_screen, group_detail_screen
 
 - `mealsEnabled`: show/hide entire meal section for this group
@@ -813,6 +1106,256 @@ The system is designed to support:
 - `preferencesEnabled`: enable/disable preference selection globally
 - `enabledPreferences[]`: which specific preference options are available
 - `vacationModeEnabled`: allow/disallow members to use vacation mode
+
+---
+#### Group Meal Configuration
+
+Meal configuration is managed independently for each group.
+
+Administrators can:
+
+- Select active group
+- Configure meals for a specific group
+- Switch between groups
+- View configured meal count
+- View active meal count
+
+Examples:
+
+- Hostel Block A
+- Hostel Block B
+- Day Scholars
+
+All meal settings are group-specific.
+
+---
+
+#### Meal System Controls
+
+##### Meals Enabled
+
+Controls whether meals are available for members.
+
+When enabled:
+
+- Students can view meals
+- Students can mark meal attendance
+- Meal cards appear on the dashboard
+- Weekly schedules become available
+
+When disabled:
+
+- Meal cards are hidden
+- Weekly menu is hidden
+- Students operate in Attendance-Only Mode
+
+---
+##### Meal Preferences Enabled
+
+Controls preference collection before attendance submission.
+
+When enabled:
+
+- Administrators can create custom meal preference tags.
+- Administrators can edit existing preference tags.
+- Administrators can enable or disable specific preference tags.
+- Preference tags are configured per group.
+- Different groups may use different preference configurations.
+
+Examples:
+
+- Veg
+- Egg
+- Chicken
+- Fish
+- Mutton
+- Jain
+- Diabetic Friendly
+- Low Oil
+- Extra Rice
+- No Onion Garlic
+- Custom Tags
+
+##### Attendance Enforcement
+
+When meal preferences are enabled:
+
+- Students must select a preference before attendance can be submitted.
+- Attendance submission is blocked until a valid preference is selected.
+- Preference selection becomes a mandatory step in the attendance workflow.
+- The selected preference is stored with the attendance record.
+
+##### Student Experience
+
+During attendance marking:
+
+1. Student opens meal attendance.
+2. Student selects a preference tag.
+3. Student marks Present.
+4. Attendance is recorded together with the selected preference.
+
+If no preference is selected:
+
+- Attendance submission is rejected.
+- Validation message is shown.
+- Student must select a preference before continuing.
+
+##### Preference Analytics
+
+Selected preferences are used for:
+
+- Meal preparation planning
+- Food quantity estimation
+- Vendor planning
+- Kitchen operations
+- Preference distribution analytics
+- Daily meal demand forecasting
+
+##### Preference Visibility
+
+When preferences are disabled:
+
+- Preference selector is hidden.
+- Students directly mark attendance.
+- No preference data is collected.
+
+When preferences are enabled:
+
+- Only administrator-configured preference tags are shown to students.
+- Students cannot create custom preference tags
+
+
+#### Preference Configuration
+
+For meals with preferences enabled:
+
+Administrators can:
+
+- Create preference tags
+- Edit preference tags
+- Delete preference tags
+- Enable preference tags
+- Disable preference tags
+- Reorder preference tags
+
+Only administrator-configured preference tags are displayed to students.
+
+Students cannot create custom preference tags.
+
+Preference selections are used for:
+
+- Meal preparation planning
+- Food quantity estimation
+- Vendor planning
+- Kitchen operations
+- Preference distribution analytics
+- Daily meal demand forecasting
+
+The selected preference is stored together with the attendance record and is available for reporting and analytics.
+
+#### Meal Slot Management
+
+Administrators can create and manage meal slots.
+
+Examples:
+
+- Breakfast
+- Lunch
+- Dinner
+- Brunch
+- Iftar
+- High Tea
+- Custom Meal Types
+
+Each meal slot supports:
+
+- Custom meal name
+- Custom slot key
+- Display order
+- Active status
+- Edit functionality
+
+---
+
+#### Attendance Window Configuration
+
+Each meal defines its own attendance period.
+
+Administrators configure:
+
+- Opening time
+- Closing time
+- Attendance duration
+
+Examples:
+
+Breakfast
+
+- Open: 07:00
+- Close: 09:00
+
+Lunch
+
+- Open: 12:00
+- Close: 14:00
+
+Dinner
+
+- Open: 19:00
+- Close: 21:00
+
+The UI provides a visual timeline preview of attendance availability.
+
+---
+
+#### Meal Description
+
+Each meal may contain:
+
+- Meal description
+- Preparation notes
+- Serving instructions
+- Additional information
+
+Description is optional.
+
+---
+
+#### Meal Images
+
+Administrators can upload meal photos.
+
+Supported features:
+
+- Up to 3 images per meal
+- JPEG support
+- PNG support
+- Image preview
+- Image replacement
+- Image removal
+
+Validation:
+
+- Maximum combined upload size: 200 KB
+
+Images are displayed to students on meal cards.
+
+---
+
+#### Menu Management
+
+Administrators can manage meal menu items.
+
+Supported actions:
+
+- Add menu items
+- Remove menu items
+- Edit menu items
+- Reorder menu items
+
+The system displays menu item counts inside meal cards.
+
+---
 
 ### 5. Weekly Schedule Management
 **Screens**: meal_schedule_screen, meal_schedule_grid
